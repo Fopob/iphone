@@ -5,13 +5,20 @@ var KEY="delo96-save-v2", $=function(id){return document.getElementById(id);};
 var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 var base={screen:"menu",activeTab:"story",mode:"story",currentChapter:1,queue:[],queueIndex:0,currentQId:null,attempts:0,userInput:"",feedback:"",lastResult:null,completed:[],correct:[],wrong:[],evidence:[],trust:{judge:5,prosecutor:5,investigator:5},hintsByChapter:{},finalObjections:3,finalScore:0,finalMissed:[],crossScore:0,crossMissed:[],playerName:"Стажёр",lastChapter:0,visitedLocations:[],completedLocations:[],inspectedObjects:[],badges:[],srs:{},currentLocation:"clinic",currentRoom:"",currentModal:null};
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(!s)return base;return Object.assign({},base,s,{trust:Object.assign({},base.trust,s.trust||{}),hintsByChapter:s.hintsByChapter||{},completed:s.completed||[],correct:s.correct||[],wrong:s.wrong||[],evidence:s.evidence||[],queue:s.queue||[],visitedLocations:s.visitedLocations||[],completedLocations:s.completedLocations||[],inspectedObjects:s.inspectedObjects||[],badges:s.badges||[],srs:s.srs||{}});}catch(e){return base;}}
-var state=load();\n["completed","correct","wrong","evidence","queue"].forEach(function(k){state[k]=(state[k]||[]).map(function(v){if(typeof v==="number")return v;var n=parseInt(String(v).replace(/[^0-9]/g,""),10);return Number.isFinite(n)?n:v;});});\nvar mentor={judge:{name:"Судья Ирина Павловна",role:"Судебная система",icon:"⚖️"},prosecutor:{name:"Прокурор Сергей Викторович",role:"Прокурорский надзор",icon:"📜"},investigator:{name:"Следователь Алексей Дмитриевич",role:"Расследование и безопасность",icon:"🔎"}};
+var state=load();
+["completed","correct","wrong","evidence","queue"].forEach(function(k){state[k]=(state[k]||[]).map(function(v){if(typeof v==="number")return v;var n=parseInt(String(v).replace(/[^0-9]/g,""),10);return Number.isFinite(n)?n:v;});});
+var mentor={judge:{name:"Судья Ирина Павловна",role:"Судебная система",icon:"⚖️"},prosecutor:{name:"Прокурор Сергей Викторович",role:"Прокурорский надзор",icon:"📜"},investigator:{name:"Следователь Алексей Дмитриевич",role:"Расследование и безопасность",icon:"🔎"}};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast("Не удалось сохранить данные на устройстве.");}updateHeader();}
 function updateHeader(){var a=$("header-progress-value"),b=$("header-progress-bar");if(a)a.textContent=state.correct.length+"/96";if(b)b.style.width=(state.correct.length/96*100)+"%";}
 function toast(t){var n=$("toast");if(!n)return;n.textContent=t;n.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(function(){n.classList.remove("show");},2400);}
 function norm(s){return String(s||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[«»„“”"'\u0060]/g,"").replace(/[^a-zа-я0-9\s-]/gi," ").replace(/[-_]/g," ").replace(/\s+/g," ").trim();}
 function correctAnswer(value,q){var a=norm(value);if(!a)return false;var variants=(q.accept||[]).map(norm).filter(Boolean);if(variants.some(function(v){return v===a;}))return true;if(variants.some(function(v){return v.length>=8&&a.indexOf(v)>=0;}))return true;if(variants.some(function(v){return a.length>=10&&v.indexOf(a)>=0;}))return true;var tokens=norm(q.answer_key).split(" ").filter(function(t){return t.length>3;});var words=new Set(a.split(" ").filter(function(t){return t.length>3;}));if(tokens.length>=3){var hits=tokens.filter(function(t){return words.has(t);}).length;if(hits>=Math.ceil(tokens.length*.62)&&words.size>=2)return true;}return false;}
-function unique(arr,id){if(arr.indexOf(id)<0)arr.push(id);}\nfunction scheduleSrs(q,success){var old=state.srs[q.id]||{stage:0,interval:1};var stage=success?Math.min(3,(old.stage||0)+(state.mode==="srs"?1:0)):0;var interval=[1,3,7,14][stage];state.srs[q.id]={stage:stage,interval:interval,dueAt:Date.now()+interval*86400000,lastReviewed:Date.now(),lastResult:success?"correct":"wrong",lapses:success?(old.lapses||0):(old.lapses||0)+1};}\nfunction dueSrs(){var now=Date.now();return Q.filter(function(q){var item=state.srs[q.id];return item&&item.dueAt<=now;});}\nfunction nextSrsDate(){var dates=Object.keys(state.srs).map(function(id){return state.srs[id].dueAt;}).filter(function(d){return d>Date.now();});return dates.length?Math.min.apply(Math,dates):null;}\nfunction dueSrsSummary(){var due=dueSrs().length,next=nextSrsDate();return {due:due,next:next};}\nfunction startSrsReview(){var p=dueSrs();if(!p.length){var next=nextSrsDate();toast(next?"Следующее повторение: "+new Date(next).toLocaleDateString("ru-RU"):"Очередь SRS пока пуста. Ошибки и изученные вопросы появятся здесь.");screen("srs","progress");return;}beginQueue("srs",getRandomQuestions(Math.min(10,p.length),p));}
+function unique(arr,id){if(arr.indexOf(id)<0)arr.push(id);}
+function scheduleSrs(q,success){var old=state.srs[q.id]||{stage:0,interval:1};var stage=success?Math.min(3,(old.stage||0)+(state.mode==="srs"?1:0)):0;var interval=[1,3,7,14][stage];state.srs[q.id]={stage:stage,interval:interval,dueAt:Date.now()+interval*86400000,lastReviewed:Date.now(),lastResult:success?"correct":"wrong",lapses:success?(old.lapses||0):(old.lapses||0)+1};}
+function dueSrs(){var now=Date.now();return Q.filter(function(q){var item=state.srs[q.id];return item&&item.dueAt<=now;});}
+function nextSrsDate(){var dates=Object.keys(state.srs).map(function(id){return state.srs[id].dueAt;}).filter(function(d){return d>Date.now();});return dates.length?Math.min.apply(Math,dates):null;}
+function dueSrsSummary(){var due=dueSrs().length,next=nextSrsDate();return {due:due,next:next};}
+function startSrsReview(){var p=dueSrs();if(!p.length){var next=nextSrsDate();toast(next?"Следующее повторение: "+new Date(next).toLocaleDateString("ru-RU"):"Очередь SRS пока пуста. Ошибки и изученные вопросы появятся здесь.");screen("srs","progress");return;}beginQueue("srs",getRandomQuestions(Math.min(10,p.length),p));}
 function byChapter(n){return getQuestionsByChapter(n);}
 function currentQ(){return Q.find(function(q){return q.id===state.currentQId;})||null;}
 function mentorKey(n){var c=CHAPTERS.find(function(x){return x.id===n;});return c?c.mentor:"judge";}
@@ -77,16 +84,28 @@ case"submit":submit();break;
 case"next":next();break;
 case"next-chapter":nextChapter();break;
 case"hint":hint();break;
-case"random":randomReview();break;\ncase"srs-start":startSrsReview();break;
+case"random":randomReview();break;
+case"srs-start":startSrsReview();break;
 case"wrong":screen("wrong","story");break;
-case"wrong-screen":screen("wrong","more");break;\ncase"srs-screen":screen("srs","progress");break;
+case"wrong-screen":screen("wrong","more");break;
+case"srs-screen":screen("srs","progress");break;
 case"wrong-all":wrongReview();break;
 case"repeat-one":{var q=Q.find(function(x){return x.id===Number(button.dataset.id);});if(q)beginQueue("wrong",[q]);break;}
 case"start-final":startFinal();break;
 case"final-intro":screen("finalIntro","more");break;
 case"cross-intro":startCross();break;
 case"start-cross":beginQueue("cross",state.queue.map(function(id){return Q.find(function(q){return q.id===id;});}).filter(Boolean));break;
-case"map":nav("map");break;\ncase"enter-location":enterLocation(button.dataset.location);break;\ncase"map-back":nav("map");break;\ncase"enter-room":{var loc=LOCATIONS.find(function(x){return x.id===state.currentLocation;});state.currentRoom=loc&&loc.rooms[Number(button.dataset.room)]||state.currentRoom;save();render();toast("Ты вошёл(ла): "+state.currentRoom);break;}\ncase"inspect-object":inspectObject(Number(button.dataset.object));break;\ncase"talk-npc":talkNpc();break;\ncase"close-modal":state.currentModal=null;save();render();break;\ncase"location-quiz":startLocationQuiz();break;\ncase"srs":startSrsReview();break;\ncase"srs-start":startSrsReview();break;\ncase"codex":nav("codex");break;
+case"map":nav("map");break;
+case"enter-location":enterLocation(button.dataset.location);break;
+case"map-back":nav("map");break;
+case"enter-room":{var loc=LOCATIONS.find(function(x){return x.id===state.currentLocation;});state.currentRoom=loc&&loc.rooms[Number(button.dataset.room)]||state.currentRoom;save();render();toast("Ты вошёл(ла): "+state.currentRoom);break;}
+case"inspect-object":inspectObject(Number(button.dataset.object));break;
+case"talk-npc":talkNpc();break;
+case"close-modal":state.currentModal=null;save();render();break;
+case"location-quiz":startLocationQuiz();break;
+case"srs":startSrsReview();break;
+case"srs-start":startSrsReview();break;
+case"codex":nav("codex");break;
 case"codex-filter":codexFilter=Number(button.dataset.filter);document.querySelectorAll("[data-action=codex-filter]").forEach(function(b){b.classList.toggle("active",Number(b.dataset.filter)===codexFilter);});filterCodex();break;
 case"evidence":nav("evidence");break;
 case"progress":case"trust":nav("progress");break;
