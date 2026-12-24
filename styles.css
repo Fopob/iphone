@@ -12,3 +12,11 @@
 .room-card span,.object-card span{font-size:20px}.room-card.selected{border-color:var(--accent);background:#12354c}.object-card small{color:var(--muted);font-size:10px}
 .location-hero{margin-bottom:13px}.modal-backdrop{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:20px;background:#020617cc;backdrop-filter:blur(7px)}.modal-card{position:relative;width:min(100%,520px);max-height:80vh;overflow:auto;background:#1e293b;border:1px solid #52718d;border-radius:20px;padding:22px;box-shadow:0 22px 80px #0009}.modal-card h2{margin:0 28px 12px 0;font-size:22px}.modal-card p{line-height:1.6;color:#cbd5e1}.modal-close{position:absolute;right:13px;top:12px;min-width:44px;min-height:44px;border:1px solid #4b6178;border-radius:12px;background:#263a51;color:#e2e8f0;font-size:24px}
 @media(max-width:390px){.map-stage{height:320px}.map-pin{padding:4px 5px}.map-pin small{font-size:8px;max-width:68px}.room-grid,.object-grid{gap:7px}}
+
+/* Дополнительные состояния игры и доступность управления касанием */
+button{font-family:inherit}
+.chip{min-height:44px}
+.badge-list{display:flex;flex-wrap:wrap;gap:8px}
+.game-badge{display:inline-flex;align-items:center;min-height:36px;border:1px solid #6b5b2c;background:#3c321e;color:#ffe5a6;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:800}
+.choice.selected{border-color:#38bdf8;background:#12415a;box-shadow:inset 0 0 0 1px #38bdf8}
+.choice small{display:inline-block;color:#aabed2;font-size:12px;line-height:1.35;margin-top:5px}
