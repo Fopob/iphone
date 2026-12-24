@@ -18,7 +18,7 @@ function mentorKey(n){var c=CHAPTERS.find(function(x){return x.id===n;});return 
 function screen(s,tab){state.screen=s;if(tab)state.activeTab=tab;save();render();}
 function startNew(){if(!confirm("Начать новую игру? Текущий прогресс будет сброшен."))return;state=Object.assign({},base,{trust:{judge:5,prosecutor:5,investigator:5},hintsByChapter:{},completed:[],correct:[],wrong:[],evidence:[],queue:[]});save();startChapter(1);}
 function continueGame(){var n=state.currentChapter||1;if(byChapter(n).length&&byChapter(n).every(function(q){return state.correct.indexOf(q.id)>=0;})&&n<10)n++;if(n>10){state.screen="finalIntro";state.activeTab="story";}else{state.currentChapter=n;state.screen="chapterMap";state.activeTab="story";}save();render();}
-function startChapter(n){state.currentChapter=n;state.mode="story";state.queue=byChapter(n).map(function(q){return q.id;});state.queueIndex=0;state.attempts=0;state.userInput="";state.feedback="";state.hintText="";state.screen="dialogue";state.activeTab="story";save();render();}
+function startChapter(n){state.currentChapter=n;state.mode="story";state.queue=byChapter(n).filter(function(q){return state.correct.indexOf(q.id)<0;}).map(function(q){return q.id;});state.queueIndex=0;state.attempts=0;state.userInput="";state.feedback="";state.hintText="";if(!state.queue.length){state.lastChapter=Math.max(state.lastChapter,n);state.screen=n===10?"epilogue":"chapterDone";}else state.screen="dialogue";state.activeTab="story";save();render();}
 function beginQueue(mode,list){state.mode=mode;state.queue=list.map(function(q){return q.id;});state.queueIndex=0;state.currentQId=state.queue[0]||null;state.attempts=0;state.userInput="";state.feedback="";state.hintText="";state.lastResult=null;if(mode==="cross"){state.crossScore=0;state.crossMissed=[];state.screen="crossQuestion";}else if(mode==="final"){state.finalScore=0;state.finalMissed=[];state.finalObjections=3;state.screen="finalQuestion";}else state.screen="question";save();render();}
 function askCurrent(){state.currentQId=state.queue[state.queueIndex]||null;state.attempts=0;state.userInput="";state.feedback="";state.hintText="";if(!state.currentQId){finishMode();return;}state.screen=state.mode==="cross"?"crossQuestion":state.mode==="final"?"finalQuestion":"question";save();render();}
 function randomReview(){beginQueue("review",getRandomQuestions(10,Q));}
@@ -67,7 +67,7 @@ case"next":next();break;
 case"next-chapter":nextChapter();break;
 case"hint":hint();break;
 case"random":randomReview();break;
-case"wrong":wrongReview();break;
+case"wrong":screen("wrong","story");break;
 case"wrong-screen":screen("wrong","more");break;
 case"wrong-all":wrongReview();break;
 case"repeat-one":{var q=Q.find(function(x){return x.id===button.dataset.id;});if(q)beginQueue("wrong",[q]);break;}
