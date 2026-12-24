@@ -1,4 +1,4 @@
-const CACHE_NAME = "delo96-pwa-v2";
+const CACHE_NAME = "delo96-pwa-v3";
 const APP_FILES = ["./","./index.html","./styles.css","./app.js","./questions.js","./manifest.json","./icons/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
