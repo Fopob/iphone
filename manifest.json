@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Дело №96: Правовой лабиринт",
+  "short_name": "Дело №96",
+  "lang": "ru",
+  "description": "Сюжетная учебная игра по дисциплине «Правоохранительные органы».",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
