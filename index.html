@@ -3,35 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#172554">
-  <meta name="description" content="Учебное приложение Дело №96">
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Дело №96: Правовой лабиринт — учебная юридическая игра">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Дело №96">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
-  <title>Дело №96</title>
+  <title>Дело №96: Правовой лабиринт</title>
 </head>
 <body>
-  <header class="topbar">
-    <div><p class="eyebrow">УЧЕБНЫЙ ТРЕНАЖЁР</p><h1>Дело №96</h1></div>
-    <span class="count" id="total-count">0 вопросов</span>
-  </header>
-  <main>
-    <section class="summary">
-      <div><span class="muted">Изучено</span><strong id="learned-count">0</strong></div>
-      <div class="progress-track"><div id="progress-bar"></div></div>
-      <span class="muted" id="progress-label">0% прогресса</span>
-    </section>
-    <label class="search-label" for="search">Поиск по вопросам</label>
-    <input id="search" type="search" placeholder="Введите слово или тему…">
-    <div class="toolbar">
-      <button id="all-filter" class="active">Все</button>
-      <button id="todo-filter">Не изучено</button>
-      <button id="done-filter">Изучено</button>
-      <button id="random">Случайный</button>
-    </div>
-    <section id="question-list" class="question-list" aria-live="polite"></section>
-    <p id="empty-state" class="empty" hidden>Вопросы пока не добавлены. Добавьте 96 вопросов в файл <code>questions.json</code>.</p>
-  </main>
-  <footer>Материалы предназначены для обучения. Проверяйте правовые положения по актуальным официальным источникам.</footer>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#" data-action="home" aria-label="На главную">
+        <span class="brand-mark">§</span>
+        <span><b>Дело №96</b><small>ПРАВОВОЙ ЛАБИРИНТ</small></span>
+      </a>
+      <button class="header-progress" data-action="progress" aria-label="Открыть прогресс"><span id="header-progress-value">0/96</span><span class="mini-track"><i id="header-progress-bar"></i></span></button>
+    </header>
+    <main id="app" class="view" aria-live="polite"></main>
+    <nav id="tabbar" class="tabbar" aria-label="Основная навигация">
+      <button data-tab="story"><span>📖</span>Сюжет</button>
+      <button data-tab="codex"><span>📚</span>Кодекс</button>
+      <button data-tab="evidence"><span>🗂️</span>Улики</button>
+      <button data-tab="progress"><span>📈</span>Прогресс</button>
+      <button data-tab="more"><span>⋯</span>Ещё</button>
+    </nav>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+  <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
